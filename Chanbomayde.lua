@@ -1,1 +1,158 @@
+-- ==========================================
+-- CHANBOMAYDE FRAMEWORK
+-- Author: fdf455263-glitch
+-- ==========================================
 
+local Config = {
+    Name    = "chanbomayde",
+    Version = "1.0.0",
+    Author  = "fdf455263-glitch",
+    Key     = "chanbataone", -- Đã đổi Key theo yêu cầu
+    Theme   = "Ocean",       -- Theme màu xanh
+}
+
+-- Hàm in log
+local function log(msg)
+    print("[" .. Config.Name .. "] " .. tostring(msg))
+end
+
+-- ==========================================
+-- KEY SYSTEM
+-- ==========================================
+local function checkKey(input)
+    if input == Config.Key then
+        log("✅ Key hop le! Chao mung den voi " .. Config.Name)
+        return true
+    else
+        log("❌ Key khong hop le!")
+        return false
+    end
+end
+
+-- ==========================================
+-- UI (Rayfield)
+-- ==========================================
+local function createUI()
+    local ok, Rayfield = pcall(function()
+        return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+    end)
+
+    if not ok or not Rayfield then
+        log("❌ Khong the tai Rayfield UI. Vui long kiem tra mang.")
+        return
+    end
+
+    -- Khởi tạo Window (Dùng _G để Logo có thể gọi được)
+    _G.chanbomaydeWindow = Rayfield:CreateWindow({
+        Name = Config.Name .. " v" .. Config.Version,
+        LoadingTitle = "Dang tai " .. Config.Name .. "...",
+        LoadingSubtitle = "by " .. Config.Author,
+        Theme = Config.Theme,
+        ConfigurationSaving = { Enabled = false },
+        KeySystem = false,
+    })
+
+    -- TAB KEY
+    local KeyTab = _G.chanbomaydeWindow:CreateTab("🔑 Key", nil)
+    KeyTab:CreateSection("Xac thuc")
+    KeyTab:CreateLabel("Nhap key de su dung script.")
+    
+    local keyInput = ""
+    KeyTab:CreateInput({
+        Name = "Nhap Key",
+        PlaceholderText = "Nhap key tai day...",
+        RemoveTextAfterFocusLost = false,
+        Callback = function(text) keyInput = text end,
+    })
+    KeyTab:CreateButton({
+        Name = "Xac nhan",
+        Callback = function()
+            if checkKey(keyInput) then
+                KeyTab:CreateLabel("✅ Ok luôn con trai!")
+            else
+                KeyTab:CreateLabel("❌ ĐM THK NGU")
+            end
+        end,
+    })
+
+    -- TAB MAIN
+    local MainTab = _G.chanbomaydeWindow:CreateTab("🏠 Trang chinh", nil)
+    MainTab:CreateSection("Thong tin")
+    MainTab:CreateLabel("Phien ban: " .. Config.Version)
+    MainTab:CreateLabel("Tac gia: " .. Config.Author)
+
+    MainTab:CreateSection("Chuc nang")
+    MainTab:CreateButton({
+        Name = "In log kiem tra",
+        Callback = function() log("Nut kiem tra hoat dong!") end,
+    })
+
+    -- TAB KIRITO (Ảnh)
+    local SkinTab = _G.chanbomaydeWindow:CreateTab("⚔️ Kirito", nil)
+    SkinTab:CreateSection("Nhan vat Anime")
+    SkinTab:CreateParagraph({ Title = "Kirito (SAO)", Content = "Black Swordsman" })
+    SkinTab:CreateImage({
+        Image = "rbxassetid://13096621289", 
+        ScaleType = Enum.ScaleType.Fit,
+        Height = 200, 
+    })
+end
+
+-- ==========================================
+-- LOGO HOA ANH ĐÀO
+-- ==========================================
+local function createLogo()
+    local player = game:GetService("Players").LocalPlayer
+    local playerGui = player:WaitForChild("PlayerGui")
+
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "chanbomaydeLogo"
+    screenGui.ResetOnSpawn = false
+    screenGui.Parent = playerGui
+
+    local logoButton = Instance.new("TextButton")
+    logoButton.Size = UDim2.new(0, 55, 0, 55)
+    logoButton.Position = UDim2.new(0, 20, 0, 20)
+    logoButton.BackgroundColor3 = Color3.fromRGB(255, 182, 193) -- Hồng phấn
+    logoButton.BackgroundTransparency = 0.2
+    logoButton.Text = "C"
+    logoButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    logoButton.TextSize = 35
+    logoButton.Font = Enum.Font.GothamBold
+    logoButton.Parent = screenGui
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = logoButton
+
+    local flower = Instance.new("TextLabel")
+    flower.Size = UDim2.new(1, 0, 1, 0)
+    flower.BackgroundTransparency = 1
+    flower.Text = "🌸"
+    flower.TextSize = 40
+    flower.TextTransparency = 0.4
+    flower.Parent = logoButton
+
+    logoButton.MouseButton1Click:Connect(function()
+        if _G.chanbomaydeWindow then
+            _G.chanbomaydeWindow:Toggle()
+            -- Hiệu ứng đổi màu khi bấm
+            if _G.chanbomaydeWindow.Flags and _G.chanbomaydeWindow.Flags.Visible then
+                 logoButton.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+            else
+                 logoButton.BackgroundColor3 = Color3.fromRGB(255, 182, 193)
+            end
+        end
+    end)
+end
+
+-- ==========================================
+-- KHỞI CHẠY
+-- ==========================================
+local function main()
+    log("Khoi dong " .. Config.Name .. "...")
+    createUI()
+    createLogo()
+end
+
+task.spawn(main)

@@ -89,9 +89,8 @@ local function createUI()
         Height = 200, 
     })
 end
-
 -- ==========================================
--- LOGO HOA ANH ĐÀO (CÓ THỂ KÉO THẢ & TOGGLE MENU)
+-- LOGO HOA ANH ĐÀO (BẢN FIX LỖI MOBILE)
 -- ==========================================
 local function createLogo()
     local player = game:GetService("Players").LocalPlayer
@@ -101,11 +100,13 @@ local function createLogo()
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "chanbomaydeLogo"
     screenGui.ResetOnSpawn = false
+    screenGui.DisplayOrder = 999999 -- Đảm bảo luôn nằm trên cùng
+    screenGui.IgnoreGuiInset = true
     screenGui.Parent = playerGui
 
     local logoButton = Instance.new("TextButton")
     logoButton.Size = UDim2.new(0, 55, 0, 55)
-    logoButton.Position = UDim2.new(0, 20, 0, 20)
+    logoButton.Position = UDim2.new(0, 20, 0, 80) -- Dời xuống một chút để không đè nút Roblox
     logoButton.BackgroundColor3 = Color3.fromRGB(255, 182, 193)
     logoButton.BackgroundTransparency = 0.2
     logoButton.Text = "C"
@@ -126,9 +127,8 @@ local function createLogo()
     flower.TextTransparency = 0.4
     flower.Parent = logoButton
 
-    -- Logic Kéo Thả Logo
-    local dragging
-    local dragInput
+    -- Logic Kéo Thả (Fix cho mobile)
+    local dragging = false
     local dragStart
     local startPos
 
@@ -146,18 +146,22 @@ local function createLogo()
         end
     end)
 
-    logoButton.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-            dragInput = input
-        end
-    end)
-
     UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput and dragging then
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
             local delta = input.Position - dragStart
             logoButton.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
         end
     end)
+
+    -- Logic Bấm Ẩn/Hiện Menu
+    logoButton.MouseButton1Click:Connect(function()
+        if _G.chanbomaydeWindow then
+            _G.chanbomaydeWindow:Toggle()
+        end
+    end)
+    
+    print("[chanbomayde] Logo da duoc tao thanh cong!")
+end
 
     -- Logic Bấm để Ẩn/Hiện Menu (Toggle)
     local isMenuOpen = true

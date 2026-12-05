@@ -1,5 +1,5 @@
 -- ==========================================
--- CHANBOMAYDE FRAMEWORK
+-- CHANBOMAYDE FRAMEWORK (GRAVITY STYLE)
 -- Author: fdf455263-glitch
 -- ==========================================
 
@@ -7,18 +7,14 @@ local Config = {
     Name    = "chanbomayde",
     Version = "1.0.0",
     Author  = "fdf455263-glitch",
-    Key     = "chanbataone", -- Đã đổi Key theo yêu cầu
-    Theme   = "Ocean",       -- Theme màu xanh
+    Key     = "chanbataone", 
+    Theme   = "Ocean",       
 }
 
--- Hàm in log
 local function log(msg)
     print("[" .. Config.Name .. "] " .. tostring(msg))
 end
 
--- ==========================================
--- KEY SYSTEM
--- ==========================================
 local function checkKey(input)
     if input == Config.Key then
         log("✅ Key hop le! Chao mung den voi " .. Config.Name)
@@ -29,9 +25,6 @@ local function checkKey(input)
     end
 end
 
--- ==========================================
--- UI (Rayfield)
--- ==========================================
 local function createUI()
     local ok, Rayfield = pcall(function()
         return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
@@ -42,7 +35,6 @@ local function createUI()
         return
     end
 
-    -- Khởi tạo Window (Dùng _G để Logo có thể gọi được)
     _G.chanbomaydeWindow = Rayfield:CreateWindow({
         Name = Config.Name .. " v" .. Config.Version,
         LoadingTitle = "Dang tai " .. Config.Name .. "...",
@@ -87,7 +79,7 @@ local function createUI()
         Callback = function() log("Nut kiem tra hoat dong!") end,
     })
 
-    -- TAB KIRITO (Ảnh)
+    -- TAB KIRITO
     local SkinTab = _G.chanbomaydeWindow:CreateTab("⚔️ Kirito", nil)
     SkinTab:CreateSection("Nhan vat Anime")
     SkinTab:CreateParagraph({ Title = "Kirito (SAO)", Content = "Black Swordsman" })
@@ -99,11 +91,12 @@ local function createUI()
 end
 
 -- ==========================================
--- LOGO HOA ANH ĐÀO
+-- LOGO HOA ANH ĐÀO (CÓ THỂ KÉO THẢ & TOGGLE MENU)
 -- ==========================================
 local function createLogo()
     local player = game:GetService("Players").LocalPlayer
     local playerGui = player:WaitForChild("PlayerGui")
+    local UserInputService = game:GetService("UserInputService")
 
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "chanbomaydeLogo"
@@ -113,7 +106,7 @@ local function createLogo()
     local logoButton = Instance.new("TextButton")
     logoButton.Size = UDim2.new(0, 55, 0, 55)
     logoButton.Position = UDim2.new(0, 20, 0, 20)
-    logoButton.BackgroundColor3 = Color3.fromRGB(255, 182, 193) -- Hồng phấn
+    logoButton.BackgroundColor3 = Color3.fromRGB(255, 182, 193)
     logoButton.BackgroundTransparency = 0.2
     logoButton.Text = "C"
     logoButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -133,24 +126,59 @@ local function createLogo()
     flower.TextTransparency = 0.4
     flower.Parent = logoButton
 
+    -- Logic Kéo Thả Logo
+    local dragging
+    local dragInput
+    local dragStart
+    local startPos
+
+    logoButton.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = logoButton.Position
+            
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    logoButton.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            logoButton.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+
+    -- Logic Bấm để Ẩn/Hiện Menu (Toggle)
+    local isMenuOpen = true
     logoButton.MouseButton1Click:Connect(function()
+        isMenuOpen = not isMenuOpen
         if _G.chanbomaydeWindow then
             _G.chanbomaydeWindow:Toggle()
-            -- Hiệu ứng đổi màu khi bấm
-            if _G.chanbomaydeWindow.Flags and _G.chanbomaydeWindow.Flags.Visible then
-                 logoButton.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
-            else
-                 logoButton.BackgroundColor3 = Color3.fromRGB(255, 182, 193)
-            end
+        end
+        
+        -- Đổi màu để biết menu đang bật hay tắt
+        if isMenuOpen then
+            logoButton.BackgroundColor3 = Color3.fromRGB(255, 182, 193) -- Hồng phấn (Menu Bật)
+        else
+            logoButton.BackgroundColor3 = Color3.fromRGB(255, 105, 180) -- Hồng đậm (Menu Tắt)
         end
     end)
 end
 
--- ==========================================
--- KHỞI CHẠY
--- ==========================================
 local function main()
     log("Khoi dong " .. Config.Name .. "...")
+
     createUI()
     createLogo()
 end
